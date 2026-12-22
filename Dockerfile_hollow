@@ -30,4 +30,5 @@ ENV HC="curl --noproxy '*' http://127.0.0.1:6457/health"
 
 
 #start interval is the time between health checks during the start period. This option requires Docker Engine version 25.0 or later.
-HEALTHCHECK --interval=2s --timeout=600s CMD { test -f /healthcheck/ok && echo -n "sleep.." && sleep 555 && echo -n "hc..>> " && /bin/sh -c '/bin/sh -c "$HC"' && echo -n " <<..hc passed." ; } || { echo -n "hc..>> " && echo -n "$HC" && echo -n " <<... " && /bin/sh -c '/bin/sh -c "$HC"' && echo -n " << first hc passed." && touch /healthcheck/ok && echo " flag stored." ; } 
+# $HC every 30 s; every 2 s during the first 60 s, where a failure doesn't count (needs Docker Engine 25+)
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --start-interval=2s CMD /bin/sh -c "$HC"
